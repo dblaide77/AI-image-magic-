@@ -1,0 +1,113 @@
+import React, { useState, useMemo } from 'react';
+import { AppMode } from './types';
+import ImageEditor from './components/ImageEditor';
+import ImageAnalyzer from './components/ImageAnalyzer';
+import TimeTravelBooth from './components/TimeTravelBooth';
+import { CameraIcon, PencilSquareIcon, SparklesIcon } from './components/Icons';
+
+const App: React.FC = () => {
+  const [mode, setMode] = useState<AppMode>(AppMode.Editor);
+
+  const renderActiveComponent = () => {
+    switch (mode) {
+      case AppMode.Editor:
+        return <ImageEditor />;
+      case AppMode.Analyzer:
+        return <ImageAnalyzer />;
+      case AppMode.TimeTravel:
+        return <TimeTravelBooth />;
+      default:
+        return <ImageEditor />;
+    }
+  };
+
+  const TabButton = ({
+    label,
+    targetMode,
+    icon,
+  }: {
+    label: string;
+    targetMode: AppMode;
+    // Fix: Changed JSX.Element to React.ReactElement to resolve "Cannot find namespace 'JSX'" error.
+    icon: React.ReactElement;
+  }) => (
+    <button
+      onClick={() => setMode(targetMode)}
+      className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm sm:text-base font-medium transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-base-200 focus:ring-brand-primary rounded-lg ${
+        mode === targetMode
+          ? 'bg-brand-primary text-white shadow-lg'
+          : 'bg-base-300 text-gray-300 hover:bg-base-200'
+      }`}
+    >
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+    </button>
+  );
+
+  return (
+    <div className="min-h-screen bg-base-100 flex flex-col font-sans">
+      <header className="bg-base-200/50 backdrop-blur-sm shadow-md sticky top-0 z-10 p-4">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <svg
+              className="w-10 h-10 text-brand-primary"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.59L7.41 13 9 11.41l2 2 4.59-4.59L17 10.41 11 16.59z"
+                fill="currentColor"
+              />
+              <path
+                d="M12.75 6.5a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM9 9.5a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm6 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"
+                fill="currentColor"
+                fillOpacity="0.7"
+              />
+            </svg>
+            <h1 className="text-xl md:text-2xl font-bold text-white tracking-wider">
+              Gemini Image Magic
+            </h1>
+          </div>
+        </div>
+      </header>
+      
+      <main className="flex-grow p-4 md:p-6 lg:p-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-base-200 p-2 sm:p-3 rounded-xl shadow-inner mb-6">
+            <div className="flex items-center justify-center space-x-2">
+              <TabButton label="Image Editor" targetMode={AppMode.Editor} icon={<PencilSquareIcon />} />
+              <TabButton label="Image Analyzer" targetMode={AppMode.Analyzer} icon={<CameraIcon />} />
+              <TabButton label="Time Travel Booth" targetMode={AppMode.TimeTravel} icon={<SparklesIcon />} />
+            </div>
+          </div>
+          {renderActiveComponent()}
+        </div>
+      </main>
+      
+      <footer className="text-center p-4 text-gray-500 text-sm">
+        <p>Powered by Google Gemini. All generated content is AI-driven.</p>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
+
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error("Could not find root element to mount to");
+}
+
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
